@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- Phase R12i: the in-person chat's Mini App. Static, no personal data: it only sends the
+     choice back to the bot (Telegram.WebApp.sendData), which builds the picture from what
+     the world knows. Host it on any HTTPS address and put that in INPERSON_WEBAPP_URL. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Look</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --text: var(--tg-theme-text-color, #1b1b1b);
+    --hint: var(--tg-theme-hint-color, #8a8a8a);
+    --accent: var(--tg-theme-button-color, #3a7bd5);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --card: var(--tg-theme-secondary-bg-color, #f2f2f4);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+       color: var(--hint); margin: 20px 0 8px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row input { display: none; }
+  .row label {
+    flex: 1 1 auto; text-align: center; padding: 12px 10px; border-radius: 12px;
+    background: var(--card); cursor: pointer; user-select: none; min-width: 72px;
+  }
+  .row input:checked + label { background: var(--accent); color: var(--accent-text); }
+  textarea {
+    width: 100%; min-height: 64px; padding: 10px 12px; border-radius: 12px; border: none;
+    background: var(--card); color: var(--text); font: inherit; resize: vertical;
+  }
+  #go {
+    width: 100%; margin-top: 24px; padding: 14px; border: none; border-radius: 12px;
+    background: var(--accent); color: var(--accent-text); font: inherit; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<h2>How close</h2>
+<div class="row">
+  <input type="radio" name="framing" id="f-close" value="close"><label for="f-close">Close</label>
+  <input type="radio" name="framing" id="f-mid" value="mid" checked><label for="f-mid">Mid</label>
+  <input type="radio" name="framing" id="f-wide" value="wide"><label for="f-wide">Wide</label>
+</div>
+
+<h2>Looking at</h2>
+<div class="row">
+  <input type="radio" name="focus" id="o-her" value="her" checked><label for="o-her">Her</label>
+  <input type="radio" name="focus" id="o-face" value="face"><label for="o-face">Her face</label>
+  <input type="radio" name="focus" id="o-doing" value="doing"><label for="o-doing">What she's doing</label>
+  <input type="radio" name="focus" id="o-place" value="place"><label for="o-place">The place</label>
+</div>
+
+<h2>Note (optional)</h2>
+<textarea id="note" maxlength="200" placeholder="anything in particular"></textarea>
+
+<button id="go">Look</button>
+
+<script>
+  const app = window.Telegram && window.Telegram.WebApp;
+  if (app) { app.ready(); app.expand(); }
+  function picked(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : "";
+  }
+  function send() {
+    const choice = {
+      framing: picked("framing"),
+      focus: picked("focus"),
+      note: document.getElementById("note").value.trim().slice(0, 200),
+    };
+    if (app) { app.sendData(JSON.stringify(choice)); }  // the app closes itself
+  }
+  document.getElementById("go").addEventListener("click", send);
+  if (app && app.MainButton) {
+    app.MainButton.setText("Look");
+    app.MainButton.onClick(send);
+  }
+</script>
+</body>
+</html>
